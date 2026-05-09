@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌟 مغامرة التقويم - التدريب الميداني</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: #FFD93D;
+    --orange: #FF6B35;
+    --pink: #FF6B9D;
+    --blue: #4ECDC4;
+    --purple: #C77DFF;
+    --green: #6BCB77;
+    --red: #FF4757;
+    --bg: #FFF9F0;
+    --card-shadow: 0 8px 32px rgba(255,107,53,0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ======= BACKGROUND ======= */
+  .bg-canvas {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 0; pointer-events: none; overflow: hidden;
+  }
+  .cloud {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.12;
+    animation: floatCloud linear infinite;
+  }
+  .cloud:nth-child(1)  { width:220px;height:220px; background:var(--pink);   top:5%;  left:-10%; animation-duration:28s; }
+  .cloud:nth-child(2)  { width:160px;height:160px; background:var(--blue);   top:20%; right:-8%; animation-duration:22s; }
+  .cloud:nth-child(3)  { width:300px;height:300px; background:var(--yellow); top:50%; left:5%;   animation-duration:35s; }
+  .cloud:nth-child(4)  { width:120px;height:120px; background:var(--green);  bottom:10%; right:10%; animation-duration:19s; }
+  .cloud:nth-child(5)  { width:200px;height:200px; background:var(--purple); bottom:25%; left:30%; animation-duration:26s; }
+  .geo { position:absolute; opacity:0.07; }
+  .geo.g1 { width:80px;height:80px; background:var(--orange); border-radius:50%; top:15%; left:20%; animation: spin 12s linear infinite; }
+  .geo.g2 { width:60px;height:60px; background:var(--pink); transform:rotate(45deg); top:60%; right:15%; animation: spin 8s linear infinite reverse; }
+  .geo.g3 { width:100px;height:100px; background:var(--blue); clip-path:polygon(50% 0%,100% 100%,0% 100%); bottom:5%; left:40%; animation: spin 15s linear infinite; }
+
+  @keyframes floatCloud { 0%{transform:translateX(-50px)} 50%{transform:translateX(50px)} 100%{transform:translateX(-50px)} }
+  @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+  @keyframes pop { 0%{transform:scale(0.8);opacity:0} 60%{transform:scale(1.1)} 100%{transform:scale(1);opacity:1} }
+  @keyframes wiggle { 0%,100%{transform:rotate(-3deg)} 50%{transform:rotate(3deg)} }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+  @keyframes slideIn { from{transform:translateY(40px);opacity:0} to{transform:translateY(0);opacity:1} }
+  @keyframes rainbowBg { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+  @keyframes starSpin { 0%{transform:rotate(0deg) scale(1)} 50%{transform:rotate(180deg) scale(1.2)} 100%{transform:rotate(360deg) scale(1)} }
+  @keyframes flipIn { from{transform:rotateY(90deg);opacity:0} to{transform:rotateY(0);opacity:1} }
+
+  /* ======= LAYOUT ======= */
+  .app { position:relative; z-index:1; max-width:860px; margin:0 auto; padding:16px; }
+
+  /* ======= HERO ======= */
+  .hero {
+    text-align:center;
+    padding:40px 20px 30px;
+    background: linear-gradient(135deg, var(--yellow) 0%, var(--orange) 50%, var(--pink) 100%);
+    background-size:300% 300%;
+    animation: rainbowBg 6s ease infinite;
+    border-radius:32px;
+    margin-bottom:24px;
+    box-shadow: 0 12px 40px rgba(255,107,53,0.35);
+    position:relative; overflow:hidden;
+  }
+  .hero::after {
+    content:'⭐✨🌟💫⭐✨';
+    position:absolute; bottom:-5px; left:0; right:0;
+    font-size:2rem; opacity:0.3; letter-spacing:8px;
+  }
+  .hero-mascot { font-size:4rem; animation: bounce 2s ease-in-out infinite; display:block; margin-bottom:12px; }
+  .hero h1 { font-size:clamp(1.6rem,5vw,2.6rem); font-weight:900; color:#fff; text-shadow: 0 3px 10px rgba(0,0,0,0.2); margin-bottom:8px; }
+  .hero p { font-size:clamp(0.95rem,3vw,1.15rem); color:rgba(255,255,255,0.92); font-weight:700; }
+
+  /* ======= PROGRESS BAR ======= */
+  .progress-wrap {
+    background:#fff;
+    border-radius:24px;
+    padding:16px 20px;
+    margin-bottom:24px;
+    box-shadow: var(--card-shadow);
+    display:flex; align-items:center; gap:16px;
+  }
+  .mascot-runner { font-size:2.2rem; transition: transform 0.5s; }
+  .progress-bar-outer {
+    flex:1; height:22px; background:#FFE4CC;
+    border-radius:100px; overflow:hidden;
+  }
+  .progress-bar-inner {
+    height:100%;
+    background: linear-gradient(90deg, var(--yellow), var(--orange), var(--pink));
+    border-radius:100px;
+    transition: width 0.8s cubic-bezier(.68,-0.55,.27,1.55);
+    width:0%;
+  }
+  .progress-label { font-weight:900; font-size:1rem; color:var(--orange); min-width:50px; text-align:center; }
+
+  /* ======= NAV TABS ======= */
+  .tabs { display:flex; gap:10px; margin-bottom:24px; flex-wrap:wrap; justify-content:center; }
+  .tab-btn {
+    padding:12px 20px; border:none; border-radius:100px; cursor:pointer;
+    font-family:'Tajawal',sans-serif; font-weight:900; font-size:0.95rem;
+    transition: all 0.2s; box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    position:relative;
+  }
+  .tab-btn:active { transform:scale(0.93); }
+  .tab-btn.active { transform:scale(1.08); box-shadow:0 8px 24px rgba(0,0,0,0.18); }
+  .tab-btn.t1 { background:linear-gradient(135deg,var(--blue),#45B7D1); color:#fff; }
+  .tab-btn.t2 { background:linear-gradient(135deg,var(--green),#52D68A); color:#fff; }
+  .tab-btn.t3 { background:linear-gradient(135deg,var(--purple),#9B59B6); color:#fff; }
+  .tab-btn.t4 { background:linear-gradient(135deg,var(--orange),var(--yellow)); color:#fff; }
+
+  /* ======= SECTION PANEL ======= */
+  .panel { display:none; animation: slideIn 0.5s ease; }
+  .panel.active { display:block; }
+
+  /* ======= LEVEL BADGE ======= */
+  .level-badge {
+    display:inline-flex; align-items:center; gap:8px;
+    background: linear-gradient(135deg, var(--yellow), var(--orange));
+    color:#fff; padding:8px 20px; border-radius:100px;
+    font-weight:900; font-size:1rem; margin-bottom:20px;
+    box-shadow: 0 4px 16px rgba(255,107,53,0.3);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  /* ======= CONTENT CARDS ======= */
+  .card {
+    background:#fff;
+    border-radius:24px;
+    padding:24px;
+    margin-bottom:20px;
+    box-shadow: var(--card-shadow);
+    border-right:6px solid var(--orange);
+    animation: slideIn 0.5s ease;
+    position:relative; overflow:hidden;
+  }
+  .card::before {
+    content:'';
+    position:absolute; top:-40px; left:-40px;
+    width:120px; height:120px;
+    border-radius:50%;
+    opacity:0.06;
+  }
+  .card.c-blue   { border-right-color:var(--blue);   } .card.c-blue::before   { background:var(--blue); }
+  .card.c-pink   { border-right-color:var(--pink);   } .card.c-pink::before   { background:var(--pink); }
+  .card.c-green  { border-right-color:var(--green);  } .card.c-green::before  { background:var(--green); }
+  .card.c-purple { border-right-color:var(--purple); } .card.c-purple::before { background:var(--purple); }
+  .card.c-yellow { border-right-color:var(--yellow); } .card.c-yellow::before { background:var(--yellow); }
+
+  .card-emoji { font-size:2.5rem; display:block; margin-bottom:10px; animation: wiggle 3s ease-in-out infinite; }
+  .card h3 { font-size:1.2rem; font-weight:900; color:#FF6B35; margin-bottom:12px; }
+  .card p  { font-size:0.97rem; line-height:1.85; color:#555; margin-bottom:10px; }
+  .card ul { padding-right:20px; }
+  .card ul li { font-size:0.95rem; line-height:1.9; color:#555; margin-bottom:4px; }
+
+  .scholar-tag {
+    display:inline-block; background:linear-gradient(135deg,var(--blue),#45B7D1);
+    color:#fff; padding:3px 14px; border-radius:100px;
+    font-size:0.82rem; font-weight:700; margin:3px;
+  }
+
+  /* ======= QUIZ SECTION ======= */
+  .quiz-controls { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px; justify-content:center; }
+  .quiz-type-btn {
+    padding:10px 18px; border:3px solid transparent; border-radius:100px;
+    cursor:pointer; font-family:'Tajawal',sans-serif; font-weight:900; font-size:0.9rem;
+    transition:all 0.2s; background:#fff;
+  }
+  .quiz-type-btn.qactive, .quiz-type-btn:hover { transform:scale(1.06); }
+  .quiz-type-btn.q1 { border-color:var(--green); color:var(--green); }   .quiz-type-btn.q1.qactive { background:var(--green); color:#fff; }
+  .quiz-type-btn.q2 { border-color:var(--orange); color:var(--orange); } .quiz-type-btn.q2.qactive { background:var(--orange); color:#fff; }
+  .quiz-type-btn.q3 { border-color:var(--purple); color:var(--purple); } .quiz-type-btn.q3.qactive { background:var(--purple); color:#fff; }
+
+  .quiz-container { display:none; }
+  .quiz-container.active { display:block; }
+
+  /* True/False */
+  .tf-card {
+    background:#fff; border-radius:24px; padding:22px; margin-bottom:16px;
+    box-shadow: var(--card-shadow); animation: slideIn 0.4s ease;
+  }
+  .tf-question { font-size:1rem; font-weight:700; color:#444; margin-bottom:14px; line-height:1.8; }
+  .tf-buttons { display:flex; gap:12px; }
+  .tf-btn {
+    flex:1; padding:14px; border:none; border-radius:18px; cursor:pointer;
+    font-family:'Tajawal',sans-serif; font-weight:900; font-size:1.3rem;
+    transition:all 0.2s; box-shadow:0 4px 12px rgba(0,0,0,0.1);
+  }
+  .tf-btn:active { transform:scale(0.92); }
+  .tf-btn.true-btn  { background:linear-gradient(135deg,var(--green),#52D68A); color:#fff; }
+  .tf-btn.false-btn { background:linear-gradient(135deg,var(--red),#FF6B9D); color:#fff; }
+  .tf-result { margin-top:12px; padding:12px; border-radius:16px; font-weight:700; text-align:center; font-size:1rem; display:none; animation:pop 0.3s ease; }
+  .tf-result.correct { background:#E8FFF0; color:var(--green); }
+  .tf-result.wrong   { background:#FFF0F0; color:var(--red); }
+
+  /* MCQ */
+  .mcq-card {
+    background:#fff; border-radius:24px; padding:22px; margin-bottom:16px;
+    box-shadow: var(--card-shadow); animation: slideIn 0.4s ease;
+  }
+  .mcq-q { font-size:1rem; font-weight:700; color:#444; margin-bottom:14px; line-height:1.8; }
+  .mcq-opts { display:flex; flex-direction:column; gap:10px; }
+  .mcq-opt {
+    padding:13px 18px; border:2px solid #FFE0CC; border-radius:16px;
+    cursor:pointer; font-family:'Tajawal',sans-serif; font-size:0.95rem; font-weight:700;
+    transition:all 0.2s; background:#fff; text-align:right;
+  }
+  .mcq-opt:hover { border-color:var(--orange); background:#FFF5EE; transform:translateX(-4px); }
+  .mcq-opt.opt-correct { background:#E8FFF0; border-color:var(--green); color:var(--green); }
+  .mcq-opt.opt-wrong   { background:#FFF0F0; border-color:var(--red);   color:var(--red); }
+  .mcq-feedback { margin-top:10px; padding:12px; border-radius:14px; font-weight:700; font-size:0.95rem; display:none; animation:pop 0.3s ease; }
+  .mcq-feedback.correct { background:#E8FFF0; color:var(--green); }
+  .mcq-feedback.wrong   { background:#FFF0F0; color:var(--red); }
+
+  /* Flip Cards (Essay) */
+  .flip-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:18px; }
+  .flip-card-wrap { perspective:900px; height:220px; }
+  .flip-card-inner { position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform 0.6s cubic-bezier(.68,-0.55,.27,1.55); cursor:pointer; }
+  .flip-card-wrap.flipped .flip-card-inner { transform:rotateY(180deg); }
+  .flip-front, .flip-back {
+    position:absolute; width:100%; height:100%;
+    backface-visibility:hidden; border-radius:24px; padding:20px;
+    display:flex; flex-direction:column; justify-content:center; align-items:center;
+    text-align:center; box-shadow: var(--card-shadow);
+  }
+  .flip-front {
+    background:linear-gradient(135deg, var(--purple), #C77DFF);
+    color:#fff;
+  }
+  .flip-back {
+    background:linear-gradient(135deg, var(--yellow), var(--orange));
+    color:#fff; transform:rotateY(180deg);
+  }
+  .flip-front .q-num { font-size:2.5rem; font-weight:900; opacity:0.5; }
+  .flip-front .q-text { font-size:0.95rem; font-weight:700; line-height:1.7; }
+  .flip-back .a-text { font-size:0.88rem; font-weight:700; line-height:1.75; }
+  .flip-hint { font-size:0.8rem; opacity:0.8; margin-top:8px; }
+
+  /* ======= SCORE PANEL ======= */
+  .score-board {
+    background: linear-gradient(135deg, var(--blue), #45B7D1);
+    border-radius:24px; padding:24px; text-align:center;
+    color:#fff; margin-bottom:20px; box-shadow: var(--card-shadow);
+  }
+  .score-num { font-size:3.5rem; font-weight:900; display:block; animation: bounce 1s ease-in-out infinite; }
+  .score-stars { font-size:2rem; letter-spacing:4px; }
+
+  /* ======= BALLOON ANSWERS ======= */
+  .balloon-wrap { display:flex; flex-wrap:wrap; gap:14px; justify-content:center; margin-top:12px; }
+  .balloon {
+    display:inline-flex; flex-direction:column; align-items:center;
+    cursor:pointer; transition:transform 0.2s;
+  }
+  .balloon:hover { transform:scale(1.1) translateY(-4px); }
+  .balloon-body {
+    width:80px; height:90px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.8rem; box-shadow:0 6px 18px rgba(0,0,0,0.15);
+    position:relative; transition:all 0.3s;
+  }
+  .balloon-string { width:2px; height:30px; background:#ccc; margin:0 auto; }
+  .balloon-answer { display:none; position:absolute; top:-80px; width:200px; background:#fff; border-radius:16px; padding:10px; font-size:0.82rem; font-weight:700; color:#444; box-shadow:var(--card-shadow); z-index:10; text-align:center; animation:pop 0.3s ease; }
+  .balloon.popped .balloon-body { transform:scale(1.3); opacity:0; }
+  .balloon.popped .balloon-answer { display:block; }
+
+  /* ======= SUMMARY ======= */
+  .summary-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px; }
+  .summary-item {
+    background: linear-gradient(135deg, #fff, #FFF5EE);
+    border-radius:20px; padding:18px;
+    box-shadow: var(--card-shadow); border-top:4px solid var(--orange);
+  }
+  .summary-item h4 { font-size:1rem; font-weight:900; color:var(--orange); margin-bottom:8px; }
+  .summary-item p  { font-size:0.88rem; color:#666; line-height:1.7; }
+
+  /* ======= BUTTON ======= */
+  .fun-btn {
+    padding:14px 28px; border:none; border-radius:100px; cursor:pointer;
+    font-family:'Tajawal',sans-serif; font-weight:900; font-size:1rem;
+    background:linear-gradient(135deg,var(--orange),var(--pink));
+    color:#fff; box-shadow:0 6px 20px rgba(255,107,53,0.35);
+    transition:all 0.2s; display:inline-block; margin:8px;
+  }
+  .fun-btn:active { transform:scale(0.92); }
+  .fun-btn:hover  { transform:scale(1.05); box-shadow:0 10px 28px rgba(255,107,53,0.45); }
+
+  /* ======= RESPONSIVE ======= */
+  @media(max-width:600px) {
+    .hero h1 { font-size:1.5rem; }
+    .tabs { gap:8px; }
+    .tab-btn { padding:10px 14px; font-size:0.85rem; }
+    .flip-grid { grid-template-columns:1fr; }
+    .balloon-body { width:65px; height:75px; }
+  }
+
+  /* Confetti effect */
+  .confetti-piece {
+    position:fixed; top:-20px; width:12px; height:12px;
+    border-radius:3px; animation:confettiFall 3s linear forwards;
+    z-index:9999; pointer-events:none;
+  }
+  @keyframes confettiFall {
+    to { transform:translateY(110vh) rotate(720deg); opacity:0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-canvas">
+  <div class="cloud"></div><div class="cloud"></div><div class="cloud"></div>
+  <div class="cloud"></div><div class="cloud"></div>
+  <div class="geo g1"></div><div class="geo g2"></div><div class="geo g3"></div>
+</div>
+
+<div class="app">
+
+  <!-- HERO -->
+  <div class="hero">
+    <span class="hero-mascot">🧸</span>
+    <h1>🌈 مغامرة التقويم الكبرى! 🌈</h1>
+    <p>📚 التدريب الميداني في التربية الخاصة - الفصل الخامس 📚</p>
+    <p style="margin-top:8px; font-size:0.9rem; opacity:0.9;">أهلاً بك يا بطلة! 🦸‍♀️ استعدي لرحلة تعلّم ممتعة مليئة بالمفاجآت والنجوم! ⭐</p>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap">
+    <span class="mascot-runner" id="mascot">🐢</span>
+    <div class="progress-bar-outer">
+      <div class="progress-bar-inner" id="progressBar"></div>
+    </div>
+    <span class="progress-label" id="progressLabel">0%</span>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn t1 active" onclick="switchTab('content','this')">📖 عالم الشرح</button>
+    <button class="tab-btn t2" onclick="switchTab('quiz','this')">🎮 تحدي الأسئلة</button>
+    <button class="tab-btn t3" onclick="switchTab('summary','this')">⚡ ملخص سريع</button>
+    <button class="tab-btn t4" onclick="switchTab('balloons','this')">🎈 بالونات الأجوبة</button>
+  </div>
+
+  <!-- ===================== PANEL 1: CONTENT ===================== -->
+  <div class="panel active" id="panel-content">
+
+    <!-- LEVEL 1 -->
+    <div class="level-badge">🏅 المستوى الأول — مفهوم التقويم</div>
+
+    <div class="card c-blue" onclick="addProgress(3)">
+      <span class="card-emoji">📖</span>
+      <h3>ما معنى التقويم؟ — التعريف اللغوي</h3>
+      <p>التقويم في اللغة العربية يعني <strong>التعديل والاستواء</strong>. وقد عرّفه ابن منظور بأنه <strong>قيمة الشيء</strong>، ويتضمن معنى التقدير أو بيان القيمة. وبمعنى آخر هو: <strong>بيان قيمة الشيء مع تعديل ما اعوجّ منه</strong>.</p>
+      <p>🕌 ويذكرنا هذا بقول الخليفة عمر رضي الله عنه: <em>"من رأى منكم في اعوجاجاً فليقوّمه"</em></p>
+    </div>
+
+    <div class="card c-pink" onclick="addProgress(3)">
+      <span class="card-emoji">🔬</span>
+      <h3>ماذا قال العلماء؟ — التعريفات الاصطلاحية</h3>
+      <div style="margin-bottom:12px">
+        <span class="scholar-tag">Good</span>
+        <p style="margin-top:6px">التأكد أو الحكم على <strong>قيمة أو كمية الشيء</strong> عن طريق تثمينه بعناية.</p>
+      </div>
+      <div style="margin-bottom:12px">
+        <span class="scholar-tag">Heagy</span>
+        <p style="margin-top:6px">العملية المستخدمة <strong>لتقدير قيمة الشيء</strong>.</p>
+      </div>
+      <div style="margin-bottom:12px">
+        <span class="scholar-tag">Neaghy</span>
+        <p style="margin-top:6px">الأسلوب الذي تُستعمل فيه البيانات المجمعة <strong>كأساس لإصدار الأحكام</strong> عن الأشخاص أو الأماكن أو الأشياء المقاسة.</p>
+      </div>
+      <div>
+        <span class="scholar-tag">Howsan</span>
+        <p style="margin-top:6px">عملية تتضمن إصدار حكم على <strong>أساس دليل</strong> متعلق بتحقيق حالات محددة من قبل أو أهداف معقولة. وهي تشتمل على: الأهداف، توضيح الخطط، إصدار الأحكام على الأدلة، ومراجعة الأساليب والأهداف.</p>
+      </div>
+    </div>
+
+    <div class="card c-green" onclick="addProgress(3)">
+      <span class="card-emoji">🎯</span>
+      <h3>التعريف الشامل المُعتمد</h3>
+      <p>التقويم هو <strong>عملية تشخيصية وقائية علاجية</strong> تستهدف الكشف عن مواطن القوة والضعف في العملية التعليمية بقصد تحسينها وتطويرها.</p>
+      <p>كما أنه <strong>عملية تهدف إلى</strong>: تحديد مدى فاعلية البرنامج التعليمي ومدى كفاءة القائمين بالخدمات التعليمية من حيث مواجهة حاجات المتعلمين والمجتمع.</p>
+      <p>💡 والتقويم جزء لا يتجزأ من عمليتي التعليم والتعلم — <strong>يستمر باستمرارهما</strong> ولا ينتهي!</p>
+      <ul>
+        <li>🔍 يتضمن تحليل نتائج القياس وتشخيص نواحي القوة والضعف</li>
+        <li>💊 يكتشف طرق العلاج</li>
+        <li>🌱 يهتم بالتغيرات الأساسية الشاملة للشخصية</li>
+        <li>📊 هو الحكم على مدى تحقيق أهداف تربوية لنظام تعليمي معين</li>
+      </ul>
+    </div>
+
+    <div class="card c-purple" onclick="addProgress(3)">
+      <span class="card-emoji">🆚</span>
+      <h3>التقويم ≠ القياس ≠ الاختبارات</h3>
+      <p>التقويم <strong>أشمل ميداناً وأوسع مجالاً</strong> من مفهومي القياس والاختبارات! إليك الفرق الجوهري:</p>
+      <ul>
+        <li>🧪 <strong>الاختبارات:</strong> أدوات لجمع المعلومات فقط</li>
+        <li>📏 <strong>القياس:</strong> للتأكد من صلاحية تلك الاختبارات</li>
+        <li>🏆 <strong>التقويم:</strong> يستفيد من كل ما سبق ويضيف الحكم والتحليل والتطوير</li>
+      </ul>
+      <p>والتقويم منذ نهاية الثمانينات وبداية التسعينات أصبح يشمل: <strong>تقويم الأداء، التقويم البديل، والتقويم الحقيقي</strong> — وهي مسميات تعتمد على الملاحظة المباشرة وليس فقط الورقة والقلم!</p>
+    </div>
+
+    <!-- LEVEL 2 -->
+    <div class="level-badge" style="background:linear-gradient(135deg,var(--green),#52D68A)">🥈 المستوى الثاني — أنواع ووظائف التقويم</div>
+
+    <div class="card c-blue" onclick="addProgress(3)">
+      <span class="card-emoji">🌱</span>
+      <h3>النوع الأول: التقويم التكويني (Formative Evaluation)</h3>
+      <p>يبدأ <strong>قبيل عملية التعلم ويستمر معها</strong>، وله وظائف تشخيصية وعلاجية رائعة!</p>
+      <ul>
+        <li>✅ يعطي تقدير مبدئي لتحديد <strong>مستوى بداية التعلم</strong></li>
+        <li>✅ يساعد على اكتساب الكفاءة الضرورية والعناصر السلوكية المطلوبة لكل وحدة تعلم</li>
+        <li>✅ يوفر تقديرات لتحديد <strong>معدل خطوات التعلم والتدرج فيه</strong></li>
+        <li>✅ يوفر <strong>تغذية راجعة</strong> مستمرة</li>
+        <li>✅ يعتمد على استقلالية معينة للتوصل إلى نتائج تحليلية لنقاط القوة والضعف</li>
+      </ul>
+    </div>
+
+    <div class="card c-orange" onclick="addProgress(3)" style="border-right-color:var(--orange)">
+      <span class="card-emoji">🏆</span>
+      <h3>النوع الثاني: التقويم النهائي (Summative Evaluation)</h3>
+      <p>يجري في <strong>نهاية الفترة المحددة</strong> لكل تقويم تعليمي، وتُستخدم نتائجه للنقل أو منح الشهادات أو لمقارنة المستويات.</p>
+      <ul>
+        <li>🎯 يعتمد على محك — ويمكن أن يكون مرجعياً معيارياً</li>
+        <li>🤝 يؤكد على الحاجة إلى التعاون بين المقوّم والمطور</li>
+        <li>⚖️ يفيد في مقارنة البرامج المتنافسة للأخذ بالصالح منها</li>
+      </ul>
+    </div>
+
+    <div class="card c-pink" onclick="addProgress(3)">
+      <span class="card-emoji">🎓</span>
+      <h3>وظائف التقويم — الوظيفة التعليمية 🎒</h3>
+      <p>يؤدي التقويم وظيفتين أساسيتين، الأولى هي <strong>الوظيفة التعليمية</strong> وتشمل:</p>
+      <ul>
+        <li>🔍 تحديد العوامل المؤدية إلى التقدم أو التأخر (الشخصية والبيئية)</li>
+        <li>🧭 التوجيه والإرشاد الأكاديمي والمهني</li>
+        <li>💡 الكشف عن الحاجات والمشكلات والقدرات والميول</li>
+        <li>📊 تحديد النتائج المتحصلة مقارنة بالأهداف الموضوعة</li>
+        <li>🚨 الكشف عن حالات التأخر الصفي وإيجاد أساليب المعالجة</li>
+      </ul>
+    </div>
+
+    <div class="card c-green" onclick="addProgress(3)">
+      <span class="card-emoji">⚙️</span>
+      <h3>الوظيفة التنظيمية 🏗️</h3>
+      <ul>
+        <li>🔄 تعديل في الأهداف الموضوعة</li>
+        <li>📋 ترتيب الأهداف حسب الأولويات</li>
+        <li>🌟 وضع الأساس السليم للتعامل التربوي مع المتعلمين</li>
+        <li>🎯 المساعدة على بلوغ الأهداف المطلوبة</li>
+        <li>📈 الحصول على بيانات عن كفاءة القائمين بالعملية التعليمية</li>
+        <li>🔬 اختبار مدى صحة الفروض التي يُبنى المنهج على أساسها</li>
+        <li>🚀 تسهيل التغيير والتطوير من خلال المعلومات</li>
+        <li>👪 مساعدة أولياء الأمور لمعرفة التطور في معارف ومهارات أبنائهم</li>
+      </ul>
+    </div>
+
+    <!-- LEVEL 3 -->
+    <div class="level-badge" style="background:linear-gradient(135deg,var(--purple),#9B59B6)">🥇 المستوى الثالث — مجالات وعناصر التقويم</div>
+
+    <div class="card c-purple" onclick="addProgress(3)">
+      <span class="card-emoji">🗺️</span>
+      <h3>مجالات التقويم السبعة</h3>
+      <p>التقويم يشمل منظومة واسعة من المجالات، أهمها:</p>
+      <ul>
+        <li>🎯 <strong>تقويم الأهداف:</strong> علاقتها بالمتعلم والمحتوى والمجتمع، مدى إجرائيتها، إمكانية تحققها، تصنيفها وترتيبها، وضوحها، تسلسلها ومراعاتها لمستويات النمو</li>
+        <li>📚 <strong>تقويم المنهج:</strong> ارتباط التسلسل بمستويات المتعلمين، ترابط عناصر المحتوى وتكاملها، منطقية التسلسل، مراعاته للفروق الفردية</li>
+        <li>👧 <strong>تقويم المتعلمين:</strong> النمو المعرفي (التحصيلي)، اكتساب المعلومات والمهارات وطرق التفكير والاتجاهات والميول والقيم، التكيف الشخصي والاجتماعي</li>
+        <li>👥 <strong>تقويم نمو الجماعة:</strong> أعمال المجموعات، العلاقات بين أفرادها</li>
+        <li>🏫 <strong>تقويم تأثير الروضة على المجتمع:</strong> طبيعة المخرجات وتأثيرها، آراء المواطنين والمسؤولين</li>
+        <li>👩‍🏫 <strong>تقويم المعلمة:</strong> التخطيط، إدارة الموقف، الكفاءة العلمية، النمو المهني، علاقاتها، نواتج عملها</li>
+        <li>🪞 <strong>التقويم الذاتي:</strong> تقويم المجالات المهنية التي يمارسها المقوّم من ذاته — تحديداً لجوانب القوة والضعف</li>
+      </ul>
+    </div>
+
+    <div class="card c-yellow" onclick="addProgress(3)">
+      <span class="card-emoji">🏗️</span>
+      <h3>العناصر التي يقوم عليها التقويم</h3>
+      <ul>
+        <li>📋 <strong>التخطيط:</strong> خطة واضحة ومحددة المعالم في ضوء أهداف معينة، مع تحديد ما تريد من بيانات ومعلومات ومواقيتها وطريقة استخدامها</li>
+        <li>🔭 <strong>الشمول:</strong> لنواحي متعددة دون الاقتصار على جانب واحد (الاتجاهات، الميول، التفكير، التوافق الشخصي الاجتماعي)</li>
+        <li>⏰ <strong>الاستمرار:</strong> أن يكون التقويم مستمراً في حياتنا العملية ولا يقتصر على تقويم واحد</li>
+        <li>👤 <strong>الاعتراف بالفروق الفردية:</strong> وتأثيرها على النتائج المتوقعة</li>
+        <li>🔬 <strong>الأساس العلمي:</strong> يشمل الصدق والثبات والموضوعية</li>
+      </ul>
+      <div style="margin-top:12px; padding:12px; background:#FFF5EE; border-radius:16px">
+        <p>🎯 <strong>الصدق:</strong> اختيار وسيلة تقيس ما وضعت لتقويمه</p>
+        <p>🔗 <strong>الثبات:</strong> يكون التقويم متسقاً مع نفسه ويعطي النتائج ذاتها</p>
+        <p>⚖️ <strong>الموضوعية:</strong> عدم تأثر النتائج بالعوامل المزاجية</p>
+      </div>
+    </div>
+
+    <div class="card c-blue" onclick="addProgress(3)">
+      <span class="card-emoji">🎒</span>
+      <h3>الأنشطة التعليمية والتقويم — علاقة دينامية!</h3>
+      <p>العلاقة بين الأنشطة التعليمية والتقويم علاقة <strong>دينامية وثيدة</strong>:</p>
+      <ul>
+        <li>🔗 كلاهما من مكونات منظومة المنهج — لا تكتمل المنظومة بدون أيٍّ منهما</li>
+        <li>🔄 الأنشطة التعليمية قد تُستخدم في إجراء عمليات التقويم (مثل: وصف مكان شاهده الطفل خلال رحلة)</li>
+        <li>🛠️ الحكم على فعالية الأنشطة لا يتم دون عمليات تقويم دقيقة</li>
+      </ul>
+      <p style="margin-top:10px"><strong>والتقويم يساعد على:</strong></p>
+      <ul>
+        <li>👁️ التعرف على مستوى النمو الذي حققه الأطفال فردياً</li>
+        <li>🏠 التأكد من مناسبة تصميم قاعة الروضة لمناطق القوة عند الأطفال</li>
+        <li>🗺️ تحديد أنسب الاستراتيجيات والمعينات لتحقيق الأهداف</li>
+        <li>💬 تكون أساس التواصل مع أولياء الأمور</li>
+        <li>📈 تحدد مناطق التنمية المهنية التي تحتاجها المعلمة</li>
+      </ul>
+    </div>
+
+    <div class="card c-pink" onclick="addProgress(3)">
+      <span class="card-emoji">🎨</span>
+      <h3>البورتفليو — ملف الإنجاز ✨</h3>
+      <p>البورتفليو هو <strong>ملف أو حافظة</strong> تتضمن نماذج مما أنتجه الطفل من إنتاجات تعبر عن المهارات والأنشطة المرتبطة بمواقف التعلم والخبرات في فترة معينة.</p>
+      <p>💼 وسيلة لتقويم أداء الطفل في: الخبرات اللغوية والرياضية والعلمية وما ينجزه من رسوم وتلوين.</p>
+      <p><strong>البورتفليو في أبسط أشكاله:</strong></p>
+      <ul>
+        <li>📂 ملف بلاستيك بألوان جذابة زاهية — يُشجَّع الطفل على زخرفة الغلاف</li>
+        <li>📑 يُقسّم إلى أقسام حسب نوعية الأنشطة وعلاقتها بنواتج التعلم</li>
+        <li>🏷️ يُميَّز كل قسم بلون أو شكل معبِّر يشارك الطفل في اختياره</li>
+        <li>📸 يمكن وضع صورة للطفل أثناء ممارسته لأحد الأنشطة</li>
+        <li>📝 تكتب عليه: اسم الروضة، رقم القاعة، المستوى، العام الدراسي</li>
+        <li>📊 تضع المعلمة نتائج التقويم بصورة منتظمة للحكم على تقدم الطفل</li>
+        <li>🗓️ يُكتب التاريخ على المحتويات وتُصنَّف بترتيب زمني</li>
+      </ul>
+    </div>
+
+    <div class="card c-green" onclick="addProgress(3)">
+      <span class="card-emoji">💬</span>
+      <h3>التواصل مع أولياء الأمور 👨‍👩‍👧</h3>
+      <p>تواصل أولياء الأمور مع الروضة يساعد على:</p>
+      <ul>
+        <li>🗣️ توفر الفرص للحوار الموضوعي حول مستقبل الأبناء العلمي والتربوي</li>
+        <li>🤝 حل المشاكل التي يعاني منها الأطفال في البيت والروضة</li>
+        <li>⭐ تعزيز تبني النواحي العلمية البارزة من عناصر موهوبة</li>
+      </ul>
+      <p><strong>🎯 أهداف التواصل مع مؤسسات ذوي الاحتياجات الخاصة:</strong></p>
+      <ul>
+        <li>📈 تحسين أداء الأطفال — الدراسات تؤكد وجود علاقة إيجابية بين مشاركة أولياء الأمور ومستويات الأطفال وسلوكياتهم واتجاهاتهم</li>
+        <li>💪 زيادة دعم المجتمع للعملية التربوية — أولياء الأمور يساندون خطط إصلاح التعليم</li>
+      </ul>
+      <p><strong>📡 طرق التواصل:</strong></p>
+      <ul>
+        <li>🗣️ <strong>الطرق الفردية:</strong> الاتصال غير الرسمي (عند الإحضار والاستلام)، الاتصالات الهاتفية، برقيات التهاني، المقابلة الشخصية، الزيارات المنزلية</li>
+        <li>👥 <strong>الطرق الجماعية:</strong> اللقاءات الجماعية، ندوات الوالدين، الرسائل الإخبارية، لوحات البيانات والنشرات</li>
+      </ul>
+    </div>
+
+    <div class="card c-purple" onclick="addProgress(3)">
+      <span class="card-emoji">🌟</span>
+      <h3>التغذية الراجعة — سلاح المعلمة الذهبي! ✨</h3>
+      <p>التغذية الراجعة من المعلمة وسيلة <strong>أساسية</strong> في الأنشطة التعليمية لأنها تجعل المتعلمين على علم بمدى تقدمهم.</p>
+      <p>يجب أن تكون التغذية الراجعة:</p>
+      <ul>
+        <li>⚡ <strong>فورية:</strong> المتعلم أكثر قابلية للتعلم والواجب لا يزال حديثاً في ذاكرته</li>
+        <li>📋 <strong>مفصَّلة:</strong> تمكّن المتعلمين من التعلم من أخطائهم</li>
+        <li>🔄 <strong>شاملة:</strong> لا تقتصر على السلبي بل تشمل الإيجابي</li>
+        <li>💝 <strong>شخصية:</strong> تُظهر اهتمام المعلمة بكل طفل بشكل فردي</li>
+      </ul>
+    </div>
+
+    <div style="text-align:center; margin:20px 0">
+      <button class="fun-btn" onclick="switchTab('quiz', null); confetti()">🎮 انتقلي للتحدي الآن! ⭐</button>
+    </div>
+  </div>
+
+  <!-- ===================== PANEL 2: QUIZ ===================== -->
+  <div class="panel" id="panel-quiz">
+    <div class="score-board">
+      <span class="score-num" id="scoreNum">0</span>
+      <p style="font-size:1.1rem; font-weight:700">نقطة من نجوم التقويم! ⭐</p>
+      <div class="score-stars" id="scoreStars">☆☆☆☆☆</div>
+    </div>
+
+    <div class="quiz-controls">
+      <button class="quiz-type-btn q1 qactive" onclick="showQuizType('tf',this)">😊 صح / خطأ (25 سؤال)</button>
+      <button class="quiz-type-btn q2" onclick="showQuizType('mcq',this)">🎯 اختيار متعدد (25 سؤال)</button>
+      <button class="quiz-type-btn q3" onclick="showQuizType('essay',this)">💡 مقالي (10 أسئلة)</button>
+    </div>
+
+    <!-- TRUE/FALSE -->
+    <div class="quiz-container active" id="quiz-tf">
+      <div id="tf-questions"></div>
+    </div>
+
+    <!-- MCQ -->
+    <div class="quiz-container" id="quiz-mcq">
+      <div id="mcq-questions"></div>
+    </div>
+
+    <!-- ESSAY FLIP CARDS -->
+    <div class="quiz-container" id="quiz-essay">
+      <p style="text-align:center; font-weight:700; color:var(--purple); margin-bottom:16px; font-size:1rem">
+        👆 اضغطي على الكارت لتقلب وترى الإجابة!
+      </p>
+      <div class="flip-grid" id="essay-cards"></div>
+    </div>
+  </div>
+
+  <!-- ===================== PANEL 3: SUMMARY ===================== -->
+  <div class="panel" id="panel-summary">
+    <div class="level-badge">⚡ الملخص السريع</div>
+    <div class="summary-grid" id="summary-grid"></div>
+  </div>
+
+  <!-- ===================== PANEL 4: BALLOONS ===================== -->
+  <div class="panel" id="panel-balloons">
+    <div class="level-badge" style="background:linear-gradient(135deg,var(--pink),var(--purple))">🎈 بالونات الأجوبة السحرية!</div>
+    <p style="text-align:center; font-weight:700; color:#888; margin-bottom:20px">اضغطي على البالون لتنفجر وتظهر الإجابة! 🎉</p>
+    <div id="balloons-container"></div>
+  </div>
+
+</div>
+
+<script>
+// ===== DATA =====
+const tfData = [
+  {q:"التقويم لغةً يعني التعديل والاستواء.", a:true, exp:"صحيح تماماً! التقويم في اللغة معناه التعديل والاستواء 😊"},
+  {q:"عرّف ابن منظور التقويم بأنه وسيلة للقياس فقط.", a:false, exp:"خطأ! عرّفه بأنه قيمة الشيء وبيان قيمته مع التعديل 🙁"},
+  {q:"Good عرّف التقويم بأنه التأكد أو الحكم على قيمة أو كمية الشيء بعناية.", a:true, exp:"صحيح! هذا تعريف Good بالضبط ⭐"},
+  {q:"Neaghy يرى أن التقويم هو عملية إصدار أحكام بدون بيانات.", a:false, exp:"خطأ! Neaghy يرى أنه أسلوب يُستعمل فيه البيانات المجمعة كأساس لإصدار الأحكام 🙁"},
+  {q:"التقويم هو عملية تشخيصية وقائية علاجية.", a:true, exp:"صحيح! يشخص ويقي ويعالج 💊"},
+  {q:"التقويم جزء لا يتجزأ من عمليتي التعليم والتعلم.", a:true, exp:"صحيح بالطبع! يستمر باستمرارهما 📚"},
+  {q:"التقويم أضيق مجالاً من الاختبارات والقياس.", a:false, exp:"خطأ! التقويم أشمل وأوسع مجالاً من القياس والاختبارات 🙁"},
+  {q:"التقويم التكويني يجري في نهاية الفترة التعليمية فقط.", a:false, exp:"خطأ! التكويني يبدأ قبيل التعلم ويستمر معه — أما النهائي فيجري في النهاية 🙁"},
+  {q:"التقويم النهائي يُستخدم للنقل أو منح الشهادة أو مقارنة المستويات.", a:true, exp:"صحيح تماماً! هذا هو الهدف من التقويم النهائي 🏆"},
+  {q:"من وظائف التقويم التعليمية: التوجيه والإرشاد الأكاديمي والمهني.", a:true, exp:"صحيح! هذه من أهم الوظائف التعليمية 🎓"},
+  {q:"الوظيفة التنظيمية للتقويم لا علاقة لها بالأهداف التعليمية.", a:false, exp:"خطأ! الوظيفة التنظيمية تشمل تعديل الأهداف وترتيبها وأشياء كثيرة مرتبطة بالأهداف 🙁"},
+  {q:"من مجالات التقويم: تقويم المنهج وتقويم المتعلمين والتقويم الذاتي.", a:true, exp:"صحيح! كلها من المجالات السبعة المهمة ✨"},
+  {q:"التقويم الذاتي يشمل تقويم المجالات المهنية التي يمارسها المقوّم من ذاته.", a:true, exp:"صحيح! المعلمة تقيّم نفسها لتحديد نقاط قوتها وضعفها 🪞"},
+  {q:"الصدق في التقويم يعني أن تكون النتائج متأثرة بعوامل خارجية.", a:false, exp:"خطأ! الصدق يعني عدم التأثر بعوامل أخرى غير ما نريد قياسه 🙁"},
+  {q:"الثبات في التقويم يعني أن يعطي التقويم نتائج مختلفة في كل مرة.", a:false, exp:"خطأ! الثبات يعني الاتساق وإعطاء النتائج ذاتها 🙁"},
+  {q:"البورتفليو هو ملف أو حافظة تتضمن نماذج من إنتاجات الطفل.", a:true, exp:"صحيح! هو ملف إنجاز رائع 📂"},
+  {q:"البورتفليو يُصنّف ويُنظَّم بترتيب عشوائي بدون تواريخ.", a:false, exp:"خطأ! يُكتب التاريخ ويُصنَّف بترتيب زمني دقيق 🙁"},
+  {q:"التغذية الراجعة يجب أن تكون فورية ومفصلة وشاملة وشخصية.", a:true, exp:"صحيح تماماً! هذه هي صفات التغذية الراجعة المثالية ⚡"},
+  {q:"تواصل أولياء الأمور مع الروضة يحسّن أداء الأطفال.", a:true, exp:"صحيح! الدراسات تؤكد وجود علاقة إيجابية 📈"},
+  {q:"الزيارة المنزلية (Home Visit) لا تفيد المعلمة في التعرف على البيئة الأسرية.", a:false, exp:"خطأ! الزيارة المنزلية مفيدة جداً للتعرف على البيئة الأسرية وطبيعة التفاعلات 🙁"},
+  {q:"الأنشطة التعليمية والتقويم كلاهما من مكونات منظومة المنهج.", a:true, exp:"صحيح! لا تكتمل المنظومة بدون أيٍّ منهما 🔗"},
+  {q:"مجالات التقويم سبعة مجالات أساسية.", a:true, exp:"صحيح! الأهداف، المنهج، المتعلمون، الجماعة، تأثير الروضة، المعلمة، والذاتي 🗺️"},
+  {q:"الاستمرار أحد عناصر التقويم الأساسية — يعني أن يكون مستمراً ولا يقتصر على مرة واحدة.", a:true, exp:"صحيح! التقويم عملية مستمرة لا تنتهي ⏰"},
+  {q:"الموضوعية في التقويم تعني التأثر بالعوامل المزاجية.", a:false, exp:"خطأ! الموضوعية هي عدم التأثر بالعوامل المزاجية 🙁"},
+  {q:"من أساليب تقويم الأنشطة: المالحظة اليومية والاصغاء والتحدث للمتعلمين وتحليل إنجازات المجموعات.", a:true, exp:"صحيح! كلها أساليب صحيحة وفعّالة 👁️"},
+];
+
+const mcqData = [
+  {q:"ما معنى التقويم لغةً؟",opts:["القياس والاختبار","التعديل والاستواء","الحكم والتقرير","الجمع والتحليل"],a:1},
+  {q:"من العالم الذي عرّف التقويم بأنه 'التأكد أو الحكم على قيمة أو كمية الشيء عن طريق تثمينه بعناية'؟",opts:["Neaghy","Howsan","Good","Heagy"],a:2},
+  {q:"أيٌّ من التالي صحيح بشأن Neaghy؟",opts:["التقويم = إصدار أحكام بدون بيانات","التقويم = استخدام البيانات المجمعة كأساس لإصدار الأحكام","التقويم = اختبارات الورقة والقلم فقط","التقويم = تقدير قيمة الشيء"],a:1},
+  {q:"ما النوع الذي يبدأ قبيل عملية التعلم ويستمر معها؟",opts:["التقويم النهائي","التقويم الختامي","التقويم التكويني","التقويم الختامي"],a:2},
+  {q:"ما الهدف الرئيسي من التقويم النهائي (Summative)؟",opts:["تحديد مستوى البداية","توفير تغذية راجعة مستمرة","النقل أو منح الشهادة أو مقارنة المستويات","الكشف عن صعوبات التعلم أثناء الدرس"],a:2},
+  {q:"أيٌّ من الخيارات التالية يندرج تحت الوظائف التعليمية للتقويم؟",opts:["تعديل الأهداف الموضوعة","ترتيب الأهداف حسب الأولويات","التوجيه والإرشاد الأكاديمي والمهني","مساعدة المخططين التربويين"],a:2},
+  {q:"كم عدد المجالات الأساسية للتقويم؟",opts:["3","5","7","9"],a:2},
+  {q:"ما العنصر المقصود بـ 'الثبات' في التقويم؟",opts:["اختيار الوسيلة المناسبة","اتساق التقويم مع نفسه وإعطاء النتائج ذاتها","عدم التأثر بالعوامل المزاجية","شمولية جوانب التقويم"],a:1},
+  {q:"ما الذي يقصد بـ 'الموضوعية' في التقويم؟",opts:["الاتساق والثبات","الشمول لنواحي متعددة","عدم تأثر النتائج بالعوامل المزاجية","الاستمرارية في القياس"],a:2},
+  {q:"البورتفليو يُعرَّف بأنه:",opts:["اختبار نهائي شامل","ملف أو حافظة تتضمن نماذج من إنتاجات الطفل","جدول ملاحظة يومية","استبانة لأولياء الأمور"],a:1},
+  {q:"أيٌّ من التالي ليس من خصائص التغذية الراجعة المثالية؟",opts:["فورية","مفصّلة","شاملة","مؤجَّلة"],a:3},
+  {q:"ما الاتصال الذي يحدث عند توصيل الأطفال صباحاً واستلامهم؟",opts:["الرسمي","غير الرسمي","الجماعي","المنزلي"],a:1},
+  {q:"أيٌّ من التالي مثال على الطرق الجماعية في التواصل مع أولياء الأمور؟",opts:["المقابلة الشخصية","الزيارة المنزلية","اللقاءات الجماعية","الاتصال الهاتفي"],a:2},
+  {q:"ما التعريف الصحيح للتقويم الذاتي؟",opts:["تقويم المتعلمين من قِبل المعلمة","تقويم المجالات المهنية التي يمارسها المقوّم من ذاته","تقويم البرنامج التعليمي","تقويم أولياء الأمور للروضة"],a:1},
+  {q:"أيٌّ من التالي يعدّ من عناصر التقويم؟",opts:["الاقتصار على جانب واحد","التقويم مرة واحدة فقط","الاستمرار والشمول","التقييم الختامي فقط"],a:2},
+  {q:"ما الفرق بين التقويم والاختبارات؟",opts:["التقويم أضيق مجالاً","التقويم هو نفسه الاختبار","التقويم أشمل وأوسع مجالاً ويتضمن الحكم والتحليل","الاختبارات أشمل من التقويم"],a:2},
+  {q:"أيٌّ من الآتي يندرج تحت 'تقويم المتعلمين'؟",opts:["التخطيط لعمل المعلمة","العلاقات بين أفراد المجموعات","النمو المعرفي والتكيف الشخصي والاجتماعي","آراء المواطنين عن المدرسة"],a:2},
+  {q:"ما الهدف الأساسي من تواصل أولياء الأمور مع مؤسسات ذوي الاحتياجات الخاصة؟",opts:["تقليل دور الأسرة","تحسين أداء الأطفال وزيادة دعم المجتمع","تقليل التكاليف المادية","تحديد أخطاء المعلمين"],a:1},
+  {q:"أيٌّ من الآتي من مكوّنات منظومة المنهج؟",opts:["الأنشطة التعليمية والتقويم فقط","الكتاب المدرسي فقط","الاختبارات فقط","المعلمة فقط"],a:0},
+  {q:"ما أحد أهداف تواصل أولياء الأمور رقم (2)؟",opts:["تقليل مشاركة الأسرة","زيادة دعم المجتمع للعملية التربوية","تقليل عدد الاجتماعات","رفع رسوم الروضة"],a:1},
+  {q:"أيٌّ من التالي يُعدّ أسلوباً لتقويم الأنشطة؟",opts:["تجاهل الأخطاء","الاكتفاء بالاختبارات الكتابية","الملاحظة اليومية للنشاطات الصفية","التقييم بعد نهاية الفصل الدراسي فقط"],a:2},
+  {q:"ما الذي تكشف عنه الدراسات بخصوص المعلمات اللواتي يقوّمن الأنشطة بدقة؟",opts:["يجدن صعوبة في التخطيط","يصبحن قادرات على تحليل المواد التعليمية بفاعلية أكبر","لا فرق في أدائهن","يُقلّلن من تفاعلهن مع أولياء الأمور"],a:1},
+  {q:"متى يجب على المعلمة تقويم الأنشطة التعليمية؟",opts:["في نهاية العام فقط","عند إنهاء الكتاب المقرر","عندما تشعر أن بعض الأطفال لديهم صعوبات أو عند اكتشاف صعوبات عامة","قبل بداية الفصل الدراسي فقط"],a:2},
+  {q:"ما المقصود بـ 'الصدق' في التقويم؟",opts:["اتساق النتائج مع نفسها","اختيار وسيلة تقيس ما وضعت لتقويمه","عدم التأثر بالعوامل المزاجية","استمرارية التقويم"],a:1},
+  {q:"أيٌّ من الآتي من خصائص التقويم التكويني؟",opts:["يجري في نهاية الفترة فقط","يعطي تقديراً مبدئياً لتحديد مستوى بداية التعلم","يُستخدم لمنح الشهادات","يعتمد فقط على الاختبارات النهائية"],a:1},
+];
+
+const essayData = [
+  {q:"ما التعريف اللغوي والاصطلاحي للتقويم؟",a:"لغةً: التعديل والاستواء وبيان قيمة الشيء. اصطلاحاً: عملية تشخيصية وقائية علاجية تستهدف الكشف عن مواطن القوة والضعف في العملية التعليمية بقصد تحسينها، تعتمد على الصدق والثبات والموضوعية، وهو جزء لا يتجزأ من عمليتي التعليم والتعلم."},
+  {q:"اذكري تعريفَي عالِمَين للتقويم مع توضيح أسمائهما.",a:"Good: التأكد أو الحكم على قيمة أو كمية الشيء بعناية.\nNeaghy: الأسلوب الذي تُستعمل فيه البيانات المجمعة كأساس لإصدار الأحكام عن الأشخاص أو الأماكن أو الأشياء.\nHowsan: عملية تتضمن إصدار حكم على أساس دليل متعلق بتحقيق حالات محددة أو أهداف معقولة."},
+  {q:"قارني بين التقويم التكويني والتقويم النهائي.",a:"التكويني: يبدأ قبيل التعلم ويستمر معه، تشخيصي وعلاجي، يعطي تقديراً مبدئياً لمستوى البداية ويوفر تغذية راجعة مستمرة.\nالنهائي: يجري في نهاية الفترة، يُستخدم للنقل ومنح الشهادات ومقارنة المستويات، يعتمد على محك، يفيد في مقارنة البرامج."},
+  {q:"اشرحي وظائف التقويم في العملية التعليمية.",a:"1) الوظيفة التعليمية: تحديد عوامل التقدم والتأخر، التوجيه والإرشاد، الكشف عن الحاجات والقدرات والميول، تحديد النتائج مقارنةً بالأهداف، الكشف عن التأخر الصفي.\n2) الوظيفة التنظيمية: تعديل الأهداف وترتيبها، وضع الأساس السليم للتعامل التربوي، مساعدة المخططين، الحكم على فاعلية التجارب، مساعدة أولياء الأمور."},
+  {q:"اذكري مجالات التقويم السبعة.",a:"1) تقويم الأهداف\n2) تقويم المنهج\n3) تقويم المتعلمين\n4) تقويم نمو الجماعة\n5) تقويم تأثير الروضة على المجتمع\n6) تقويم المعلمة\n7) التقويم الذاتي"},
+  {q:"ما العناصر التي يقوم عليها التقويم وما المقصود بكل منها؟",a:"1) التخطيط: خطة واضحة في ضوء أهداف محددة\n2) الشمول: لنواحي متعددة لا جانب واحد\n3) الاستمرار: مستمر في الحياة العملية\n4) الاعتراف بالفروق الفردية\n5) الأساس العلمي: يشمل الصدق (قياس ما وُضع لقياسه) والثبات (الاتساق) والموضوعية (عدم التأثر بالعوامل المزاجية)"},
+  {q:"ما البورتفليو وما مكوّناته الأساسية؟",a:"هو ملف أو حافظة تتضمن نماذج من إنتاجات الطفل المرتبطة بمواقف التعلم. مكوّناته: ملف بألوان جذابة، مقسم لأقسام حسب الأنشطة، مؤرَّخ ومنظَّم زمنياً، يحتوي على أداة التقويم المستمر، قوائم تحقق وشواهد وأدلة، ونتائج تقويم أداء الطفل المنتظمة."},
+  {q:"اشرحي العلاقة بين الأنشطة التعليمية والتقويم.",a:"علاقة دينامية وثيقة: كلاهما من مكوّنات منظومة المنهج ولا تكتمل بدون أيٍّ منهما. الأنشطة قد تُستخدم في إجراء عمليات التقويم. والتقويم يحكم على فاعلية الأنشطة ويحدد نقاط القصور فيها. التقويم يساعد على: معرفة مستوى النمو الفردي، مناسبة البيئة، تحديد الاستراتيجيات المناسبة، التواصل مع أولياء الأمور."},
+  {q:"ما أهداف تواصل أولياء الأمور مع مؤسسات ذوي الاحتياجات الخاصة؟",a:"1) تحسين أداء الأطفال: الدراسات تؤكد علاقة إيجابية بين المشاركة ومستويات الأطفال وسلوكياتهم واتجاهاتهم.\n2) زيادة دعم المجتمع: يسعى أولياء الأمور لمساندة خطط إصلاح التعليم بالدعم المعنوي والمادي.\n3) الربط بين البيت والمؤسسة لتقويم المستوى الأدائي وتلافي التصرفات غير السوية."},
+  {q:"ما خصائص التغذية الراجعة الجيدة وما دورها في العملية التعليمية؟",a:"خصائصها: فورية (حين يكون الواجب حديثاً في الذاكرة)، مفصَّلة (لتمكين التعلم من الأخطاء)، شاملة (إيجابية وسلبية)، شخصية (تُظهر الاهتمام بكل طفل).\nدورها: تجعل المتعلمين على علم بمدى تقدمهم، وسيلة أخرى لتشجيع المتعلم وإرشاده، تعكس معرفة المعلمة بقدرات المتعلمين واحتياجاتهم."},
+];
+
+const summaryData = [
+  {h:"📖 التعريف اللغوي", t:"التقويم = التعديل والاستواء. بيان قيمة الشيء مع تعديل ما اعوجّ."},
+  {h:"🔬 Good", t:"التأكد أو الحكم على قيمة أو كمية الشيء عن طريق تثمينه بعناية."},
+  {h:"📐 Neaghy", t:"استخدام البيانات المجمعة كأساس لإصدار الأحكام عن الأشخاص والأشياء."},
+  {h:"⚖️ Howsan", t:"إصدار حكم على أساس دليل متعلق بتحقيق أهداف أو حالات محددة."},
+  {h:"🌱 تكويني", t:"يبدأ قبيل التعلم ويستمر معه. تشخيصي وعلاجي. يعطي تقديراً مبدئياً ويوفر تغذية راجعة."},
+  {h:"🏆 نهائي", t:"في نهاية الفترة. للنقل والشهادات ومقارنة المستويات. يعتمد على محك."},
+  {h:"🎓 وظيفة تعليمية", t:"توجيه وإرشاد، كشف الحاجات، تحديد النتائج مقارنةً بالأهداف، علاج التأخر."},
+  {h:"⚙️ وظيفة تنظيمية", t:"تعديل الأهداف، ترتيبها، مساعدة المخططين، تقييم التجارب التربوية."},
+  {h:"🗺️ 7 مجالات", t:"أهداف / منهج / متعلمون / نمو الجماعة / تأثير الروضة / معلمة / ذاتي"},
+  {h:"🏗️ 5 عناصر", t:"تخطيط + شمول + استمرار + فروق فردية + أساس علمي (صدق+ثبات+موضوعية)"},
+  {h:"📂 البورتفليو", t:"ملف إنجاز بألوان جذابة، مقسّم بأقسام، مؤرَّخ، يحتوي أداة التقويم المستمر."},
+  {h:"💬 التواصل مع ولي الأمر", t:"فردي (رسمي / غير رسمي) + جماعي (لقاءات / ندوات / رسائل / لوحات)"},
+];
+
+const balloonData = [
+  {e:"💙",color:"#4ECDC4",q:"من عرّف التقويم بأنه قيمة الشيء؟",a:"ابن منظور"},
+  {e:"💛",color:"#FFD93D",q:"ما العنصر الذي يمنع تأثر النتائج بالعوامل المزاجية؟",a:"الموضوعية"},
+  {e:"🩷",color:"#FF6B9D",q:"ما التقويم الذي يجري في نهاية الفترة؟",a:"التقويم النهائي (Summative)"},
+  {e:"🧡",color:"#FF6B35",q:"كم مجالاً أساسياً للتقويم؟",a:"سبعة مجالات"},
+  {e:"💚",color:"#6BCB77",q:"ما اسم ملف إنجازات الطفل؟",a:"البورتفليو"},
+  {e:"💜",color:"#C77DFF",q:"ما التقويم الذي يبدأ قبيل التعلم ويستمر معه؟",a:"التقويم التكويني (Formative)"},
+  {e:"💙",color:"#45B7D1",q:"ما الأسلوب الأنجح في التواصل مع أولياء الأمور؟",a:"المقابلة الشخصية"},
+  {e:"💛",color:"#FFB347",q:"ما العنصر الذي يعني اتساق التقويم مع نفسه؟",a:"الثبات"},
+  {e:"🩷",color:"#FF85A2",q:"ما العنصر الذي يعني قياس ما وُضع لقياسه؟",a:"الصدق"},
+  {e:"💚",color:"#52D68A",q:"ما المصطلح الذي يُستخدم بدلاً من التقييم الحديث للأداء؟",a:"التقويم الحقيقي / البديل / تقويم الأداء"},
+  {e:"🧡",color:"#FF8C42",q:"ما أبرز هدف من الزيارة المنزلية؟",a:"التعرف على البيئة الأسرية وطبيعة التفاعلات الاجتماعية"},
+  {e:"💜",color:"#9B59B6",q:"ما الصفة الأولى للتغذية الراجعة الجيدة؟",a:"أن تكون فورية — حين يكون الواجب حديثاً في ذاكرة المتعلم"},
+];
+
+// ===== STATE =====
+let progress = 0;
+let score = 0;
+const totalProgress = 100;
+const mascots = ['🐢','🐇','🐆','🦅','🚀','⭐'];
+
+function addProgress(n) {
+  progress = Math.min(progress + n, 100);
+  document.getElementById('progressBar').style.width = progress + '%';
+  document.getElementById('progressLabel').textContent = progress + '%';
+  const idx = Math.floor((progress/100)*(mascots.length-1));
+  document.getElementById('mascot').textContent = mascots[idx];
+  if(progress===100) confetti();
+}
+
+function addScore(n) {
+  score += n;
+  document.getElementById('scoreNum').textContent = score;
+  const stars = score >= 50 ? '⭐⭐⭐⭐⭐' : score >= 35 ? '⭐⭐⭐⭐☆' : score >= 20 ? '⭐⭐⭐☆☆' : score >= 10 ? '⭐⭐☆☆☆' : '⭐☆☆☆☆';
+  document.getElementById('scoreStars').textContent = stars;
+  addProgress(2);
+}
+
+// ===== TAB SWITCH =====
+function switchTab(name, btn) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  if(btn && btn!==null) event.target.classList.add('active');
+}
+
+// ===== QUIZ TYPE =====
+function showQuizType(type, btn) {
+  document.querySelectorAll('.quiz-container').forEach(c=>c.classList.remove('active'));
+  document.querySelectorAll('.quiz-type-btn').forEach(b=>b.classList.remove('qactive'));
+  document.getElementById('quiz-'+type).classList.add('active');
+  btn.classList.add('qactive');
+}
+
+// ===== BUILD TF =====
+function buildTF() {
+  const container = document.getElementById('tf-questions');
+  tfData.forEach((item,i)=>{
+    const div = document.createElement('div');
+    div.className = 'tf-card';
+    div.innerHTML = `
+      <div class="tf-question">❓ السؤال ${i+1}: ${item.q}</div>
+      <div class="tf-buttons">
+        <button class="tf-btn true-btn" onclick="checkTF(this,${item.a},true,${i})">😊 صح</button>
+        <button class="tf-btn false-btn" onclick="checkTF(this,${item.a},false,${i})">😢 خطأ</button>
+      </div>
+      <div class="tf-result" id="tf-res-${i}"></div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function checkTF(btn, correct, chosen, i) {
+  const res = document.getElementById('tf-res-'+i);
+  const isCorrect = (correct===true&&chosen===true)||(correct===false&&chosen===false);
+  res.style.display='block';
+  if(isCorrect) {
+    res.className='tf-result correct';
+    res.textContent='🎉 ' + tfData[i].exp;
+    addScore(1);
+  } else {
+    res.className='tf-result wrong';
+    res.textContent='😅 ' + tfData[i].exp;
+  }
+  btn.closest('.tf-card').querySelectorAll('.tf-btn').forEach(b=>b.disabled=true);
+}
+
+// ===== BUILD MCQ =====
+function buildMCQ() {
+  const container = document.getElementById('mcq-questions');
+  mcqData.forEach((item,i)=>{
+    const div = document.createElement('div');
+    div.className = 'mcq-card';
+    const optsHTML = item.opts.map((o,j)=>`<button class="mcq-opt" onclick="checkMCQ(this,${item.a},${j},${i})">${String.fromCharCode(0x31+j)}) ${o}</button>`).join('');
+    div.innerHTML = `
+      <div class="mcq-q">🎯 السؤال ${i+1}: ${item.q}</div>
+      <div class="mcq-opts">${optsHTML}</div>
+      <div class="mcq-feedback" id="mcq-fb-${i}"></div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function checkMCQ(btn, correct, chosen, i) {
+  const fb = document.getElementById('mcq-fb-'+i);
+  btn.closest('.mcq-card').querySelectorAll('.mcq-opt').forEach((b,j)=>{
+    b.disabled=true;
+    if(j===correct) b.classList.add('opt-correct');
+    if(j===chosen && chosen!==correct) b.classList.add('opt-wrong');
+  });
+  fb.style.display='block';
+  if(chosen===correct) {
+    fb.className='mcq-feedback correct';
+    fb.textContent='🎊 رائع! الإجابة صحيحة تماماً!';
+    addScore(2);
+  } else {
+    fb.className='mcq-feedback wrong';
+    fb.textContent='💪 حاولي مرة أخرى — الإجابة الصحيحة باللون الأخضر!';
+  }
+}
+
+// ===== BUILD ESSAY =====
+function buildEssay() {
+  const grid = document.getElementById('essay-cards');
+  essayData.forEach((item,i)=>{
+    const wrap = document.createElement('div');
+    wrap.className='flip-card-wrap';
+    wrap.innerHTML=`
+      <div class="flip-card-inner" onclick="this.parentElement.classList.toggle('flipped'); addProgress(3)">
+        <div class="flip-front">
+          <div class="q-num">${i+1}</div>
+          <div class="q-text">${item.q}</div>
+          <div class="flip-hint">👆 اضغطي للإجابة!</div>
+        </div>
+        <div class="flip-back">
+          <div class="a-text">${item.a.replace(/\n/g,'<br>')}</div>
+        </div>
+      </div>
+    `;
+    grid.appendChild(wrap);
+  });
+}
+
+// ===== BUILD SUMMARY =====
+function buildSummary() {
+  const grid = document.getElementById('summary-grid');
+  summaryData.forEach(item=>{
+    const div=document.createElement('div');
+    div.className='summary-item';
+    div.innerHTML=`<h4>${item.h}</h4><p>${item.t}</p>`;
+    grid.appendChild(div);
+  });
+}
+
+// ===== BUILD BALLOONS =====
+function buildBalloons() {
+  const container = document.getElementById('balloons-container');
+  const groups = [];
+  for(let i=0;i<balloonData.length;i+=4) groups.push(balloonData.slice(i,i+4));
+  groups.forEach(group=>{
+    const sec = document.createElement('div');
+    sec.style='margin-bottom:30px';
+    sec.innerHTML=`<p style="font-weight:900; color:#888; margin-bottom:12px; font-size:0.95rem; text-align:center">🎈🎈 مجموعة بالونات 🎈🎈</p>`;
+    const wrap = document.createElement('div');
+    wrap.className='balloon-wrap';
+    group.forEach((item,i)=>{
+      const b = document.createElement('div');
+      b.className='balloon';
+      b.innerHTML=`
+        <div style="position:relative">
+          <div class="balloon-body" style="background:${item.color}">
+            <span>${item.e}</span>
+          </div>
+          <div class="balloon-answer">
+            <strong>${item.q}</strong><br><br>
+            ✨ ${item.a}
+          </div>
+        </div>
+        <div class="balloon-string"></div>
+      `;
+      b.onclick=()=>{
+        b.classList.toggle('popped');
+        addProgress(2);
+      };
+      wrap.appendChild(b);
+    });
+    sec.appendChild(wrap);
+    container.appendChild(sec);
+  });
+}
+
+// ===== CONFETTI =====
+function confetti() {
+  const colors = ['#FFD93D','#FF6B35','#FF6B9D','#4ECDC4','#C77DFF','#6BCB77'];
+  for(let i=0;i<40;i++){
+    const el=document.createElement('div');
+    el.className='confetti-piece';
+    el.style.cssText=`
+      left:${Math.random()*100}%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-delay:${Math.random()*1}s;
+      animation-duration:${2+Math.random()*2}s;
+      transform:rotate(${Math.random()*360}deg);
+    `;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),4000);
+  }
+}
+
+// ===== TAB BUTTONS FIX =====
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// ===== INIT =====
+buildTF();
+buildMCQ();
+buildEssay();
+buildSummary();
+buildBalloons();
+
+// Welcome confetti
+setTimeout(confetti, 800);
+</script>
+</body>
+</html>
